@@ -1,120 +1,135 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
+import { useState, useEffect } from 'react'
 import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
 import './App.css'
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [productos, setProductos] = useState([])
+  const [id, setId] = useState(null)
+  const [nombre, setNombre] = useState('')
+  const [precio, setPrecio] = useState('')
+  const [stock, setStock] = useState('')
+
+  const url = 'http://localhost:8080/productos'
+
+  const obtenerProductos = async () => {
+    const res = await fetch(url)
+    const data = await res.json()
+    setProductos(data)
+  }
+
+  useEffect(() => {
+    obtenerProductos()
+  }, [])
+
+  const guardarProducto = async (e) => {
+    e.preventDefault()
+
+    const nuevoProducto = {
+      id: id,
+      nombre: nombre,
+      precio: parseFloat(precio),
+      stock: parseInt(stock)
+    }
+
+    await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(nuevoProducto)
+    })
+
+    setId(null)
+    setNombre('')
+    setPrecio('')
+    setStock('')
+    obtenerProductos()
+  }
+
+  const editarProducto = (p) => {
+    setId(p.id)
+    setNombre(p.nombre)
+    setPrecio(p.precio)
+    setStock(p.stock)
+  }
+
+  const eliminarProducto = async (idProducto) => {
+    await fetch(`${url}/${idProducto}`, {
+      method: 'POST'
+    })
+    obtenerProductos()
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <><div>
+        <a href="https://react.dev" target="_blank">
+          <img src={reactLogo} className="logo react" alt="React logo" />
+        </a>
+      </div>
 
-      <div className="ticks"></div>
+      <h2>Registro de Productos</h2>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      <div className="card">
+        <form onSubmit={guardarProducto}>
+          <input
+            type="text"
+            placeholder="Nombre"
+            value={nombre}
+            onChange={(e) => setNombre(e.target.value)}
+            required
+          />
+          <input
+            type="number"
+            step="0.01"
+            placeholder="Precio"
+            value={precio}
+            onChange={(e) => setPrecio(e.target.value)}
+            required
+          />
+          <input
+            type="number"
+            placeholder="Stock"
+            value={stock}
+            onChange={(e) => setStock(e.target.value)}
+            required
+          />
+          <button type="submit">
+            {id ? 'Actualizar' : 'Guardar'}
+          </button>
+        </form>
+      </div>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+      <div className="card">
+        <table border="1" style={{ width: '100%', marginTop: '10px' }}>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Precio</th>
+              <th>Stock</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {productos.length === 0 ? (
+              <tr>
+                <td colSpan="5">No hay productos registrados</td>
+              </tr>
+            ) : (
+              productos.map((p) => (
+                <tr key={p.id}>
+                  <td>{p.id}</td>
+                  <td>{p.nombre}</td>
+                  <td>${p.precio}</td>
+                  <td>{p.stock}</td>
+                  <td>
+                    <button onClick={() => editarProducto(p)}>Editar</button>
+                    <button onClick={() => eliminarProducto(p.id)}>Eliminar</button>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
     </>
   )
 }

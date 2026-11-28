@@ -1,10 +1,10 @@
-package Rh.SRLP;
+package Producto.SLRP;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class SrlpApplicationTests {
+class SlrpApplicationTests {
 
 	@Test
 	void contextLoads() {
